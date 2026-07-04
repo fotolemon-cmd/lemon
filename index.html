@@ -1,0 +1,346 @@
+!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odpočítávání k porodu 👶</title>
+<style>
+:root {
+--bg-color: #f7f9fc;
+--card-bg: #ffffff;
+--primary-color: #ff9a9e;
+--secondary-color: #fecfef;
+--text-color: #2d3748;
+--text-muted: #718096;
+--accent-active: #48bb78;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+color: var(--text-color);
+margin: 0;
+padding: 20px;
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+}
+
+.container {
+background-color: var(--card-bg);
+border-radius: 20px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+padding: 30px;
+width: 100%;
+max-width: 650px;
+box-sizing: border-box;
+}
+
+h1 {
+text-align: center;
+color: var(--text-color);
+margin-top: 0;
+font-size: 24px;
+}
+
+.target-date {
+text-align: center;
+color: var(--text-muted);
+font-size: 14px;
+margin-bottom: 25px;
+}
+
+/* Countdown Widget */
+.countdown-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 10px;
+margin-bottom: 30px;
+}
+
+.countdown-box {
+background: var(--bg-color);
+padding: 15px 5px;
+border-radius: 12px;
+text-align: center;
+box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.countdown-value {
+font-size: 24px;
+font-weight: bold;
+color: var(--text-color);
+}
+
+.countdown-label {
+font-size: 11px;
+color: var(--text-muted);
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-top: 5px;
+}
+
+/* Progress Bar */
+.progress-section {
+margin-bottom: 35px;
+}
+
+.progress-info {
+display: flex;
+justify-content: space-between;
+margin-bottom: 8px;
+font-weight: 600;
+font-size: 15px;
+}
+
+.progress-container {
+background-color: var(--bg-color);
+border-radius: 10px;
+height: 20px;
+width: 100%;
+overflow: hidden;
+box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.progress-bar {
+background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 100%);
+height: 100%;
+width: 0%;
+transition: width 1s ease-in-out;
+border-radius: 10px;
+}
+
+/* Info Sections (Trimesters) */
+.phases-title {
+font-size: 18px;
+font-weight: bold;
+margin-bottom: 15px;
+border-bottom: 2px solid var(--bg-color);
+padding-bottom: 5px;
+}
+
+.trimester-card {
+border: 2px solid var(--bg-color);
+border-radius: 12px;
+padding: 15px;
+margin-bottom: 15px;
+transition: all 0.3s ease;
+}
+
+.trimester-card.active {
+border-color: var(--primary-color);
+background-color: rgba(255, 154, 158, 0.05);
+}
+
+.trimester-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-weight: bold;
+margin-bottom: 8px;
+}
+
+.badge {
+font-size: 11px;
+padding: 3px 8px;
+border-radius: 20px;
+background-color: var(--bg-color);
+color: var(--text-muted);
+}
+
+.trimester-card.active .badge {
+background-color: var(--accent-active);
+color: white;
+}
+
+.trimester-info {
+font-size: 13px;
+color: var(--text-muted);
+line-height: 1.5;
+}
+
+.trimester-info ul {
+margin: 5px 0 0 0;
+padding-left: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Odpočítávání k narození miminka 👶</h1>
+<div class="target-date">Očekávaný termín porodu: <strong>28. ledna 2027</strong></div>
+
+<!-- Countdown Widget -->
+<div class="countdown-grid">
+<div class="countdown-box">
+<div class="countdown-value" id="days">00</div>
+<div class="countdown-label">Dní</div>
+</div>
+<div class="countdown-box">
+<div class="countdown-value" id="hours">00</div>
+<div class="countdown-label">Hodin</div>
+</div>
+<div class="countdown-box">
+<div class="countdown-value" id="minutes">00</div>
+<div class="countdown-label">Minut</div>
+</div>
+<div class="countdown-box">
+<div class="countdown-value" id="seconds">00</div>
+<div class="countdown-label">Sekund</div>
+</div>
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-section">
+<div class="progress-info">
+<span id="currentWeek">Těhotenství: -- týden</span>
+<span id="progressPercent">0%</span>
+</div>
+<div class="progress-container">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+</div>
+
+<!-- Pregnancy Phases Info -->
+<div class="phases-title">Fáze těhotenství & důležité milníky</div>
+
+<!-- 1. Trimestr -->
+<div class="trimester-card" id="tri1">
+<div class="trimester-header">
+<span>1. Trimestr (1. – 13. týden)</span>
+<span class="badge" id="badge1">Čeká na start</span>
+</div>
+<div class="trimester-info">
+Vývoj nejdůležitějších orgánů, začíná bít srdíčko. Častá únava a ranní nevolnosti.
+<ul>
+<li><strong>10.–12. týden:</strong> První velký ultrazvuk a genetický screening.</li>
+<li><strong>Důležité:</strong> Kyselina listová, klidový režim a dostatek spánku.</li>
+</ul>
+</div>
+</div>
+
+<!-- 2. Trimestr -->
+<div class="trimester-card" id="tri2">
+<div class="trimester-header">
+<span>2. Trimestr (14. – 27. týden)</span>
+<span class="badge" id="badge2">Čeká na start</span>
+</div>
+<div class="trimester-info">
+Nevolnosti mizí, přichází nejvíc energie. Začíná růst bříško a ucítíte první pohyby.
+<ul>
+<li><strong>20. týden:</strong> Velký morfologický ultrazvuk (kontrola orgánů a určení pohlaví).</li>
+<li><strong>24.–28. týden:</strong> Test na těhotenskou cukrovku (oGTT).</li>
+</ul>
+</div>
+</div>
+
+<!-- 3. Trimestr -->
+<div class="trimester-card" id="tri3">
+<div class="trimester-header">
+<span>3. Trimestr (28. – 40. týden)</span>
+<span class="badge" id="badge3">Čeká na start</span>
+</div>
+<div class="trimester-info">
+Miminko rychle roste a sílí. Bříško už je těžké, objevuje se zadýchávání a pálení žáhy.
+<ul>
+<li><strong>32. týden:</strong> Třetí velký ultrazvuk (kontrola růstu a polohy miminka).</li>
+<li><strong>36. týden:</strong> Nástup na mateřskou, balení tašky do porodnice, pravidelné monitory.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<script>
+// Konfigurace klíčových dat
+const dueDate = new Date('2027-01-28T00:00:00'); // Termín porodu
+// Přibližný začátek těhotenství (LMP / Poslední menstruace - standardně 280 dní před porodem)
+const startDate = new Date(dueDate.getTime() - (280 * 24 * 60 * 60 * 1000));
+
+function updateApp() {
+const now = new Date();
+const timeLeft = dueDate - now;
+
+// 1. Výpočet odpočtu času
+if (timeLeft <= 0) {
+document.querySelector('.countdown-grid').innerHTML = "<div style='grid-column: span 4; text-align:center; font-size: 20px; font-weight: bold; color: #48bb78;'>🎉 Miminko je na světě! 🎉</div>";
+document.getElementById('progressPercent').innerText = "100%";
+document.getElementById('progressBar').style.width = "100%";
+return;
+}
+
+const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+document.getElementById('days').innerText = String(days).padStart(2, '0');
+document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+
+// 2. Výpočet progresu a týdnů
+const totalDuration = dueDate - startDate;
+const currentProgress = now - startDate;
+
+let percent = (currentProgress / totalDuration) * 100;
+percent = Math.max(0, Math.min(percent, 100)); // Ochrana rozsahu 0-100%
+
+document.getElementById('progressBar').style.width = percent.toFixed(1) + '%';
+document.getElementById('progressPercent').innerText = percent.toFixed(1) + '%';
+
+const totalDaysPassed = Math.floor(currentProgress / (1000 * 60 * 60 * 24));
+const currentWeekNum = Math.floor(totalDaysPassed / 7) + 1;
+const currentDayNum = totalDaysPassed % 7;
+
+if (now < startDate) {
+document.getElementById('currentWeek').innerText = `Těhotenství ještě nezačalo`;
+} else {
+document.getElementById('currentWeek').innerText = `Těhotenství: ${currentWeekNum}. týden (${currentWeekNum - 1}tt + ${currentDayNum})`;
+}
+
+// 3. Aktivace fází (Trimestrů) podle aktuálního týdne
+updateTrimesterCards(currentWeekNum, now);
+}
+
+function updateTrimesterCards(week, now) {
+const tri1 = document.getElementById('tri1');
+const tri2 = document.getElementById('tri2');
+const tri3 = document.getElementById('tri3');
+
+const b1 = document.getElementById('badge1');
+const b2 = document.getElementById('badge2');
+const b3 = document.getElementById('badge3');
+
+// Reset stavů
+[tri1, tri2, tri3].forEach(el => el.classList.remove('active'));
+[b1, b2, b3].forEach(el => { el.innerText = "Čeká na start"; el.style.backgroundColor = ""; });
+
+if (now < startDate) return;
+
+if (week <= 13) {
+tri1.classList.add('active');
+b1.innerText = "Aktuální fáze";
+} else if (week >= 14 && week <= 27) {
+tri1.removeAttribute('class'); tri1.classList.add('trimester-card'); // šedivá hotová fáze
+b1.innerText = "Dokončeno ✓";
+tri2.classList.add('active');
+b2.innerText = "Aktuální fáze";
+} else {
+tri1.removeAttribute('class'); tri1.classList.add('trimester-card');
+tri2.removeAttribute('class'); tri2.classList.add('trimester-card');
+b1.innerText = "Dokončeno ✓";
+b2.innerText = "Dokončeno ✓";
+tri3.classList.add('active');
+b3.innerText = "Aktuální fáze";
+}
+}
+
+// Spuštění a periodicita aktualizace
+updateApp();
+setInterval(updateApp, 1000);
+</script>
+
+</body>
+</html>
